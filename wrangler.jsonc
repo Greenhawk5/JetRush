@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jet-rush-d1-migrations",
+  "compatibility_date": "2026-11-25",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jetrushdb",
+      "database_id": "75d60d38-b001-48ab-b874-509154fe51e8",
+      "migrations_dir": "migrations/d1"
+    }
+  ]
+}
+

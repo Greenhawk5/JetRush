@@ -1,0 +1,26 @@
+{
+  "name": "jet-rush",
+  "version": "2.4.0",
+  "description": "JetRush — Clean-room HTML5 endless runner with server-verified Edge replays on ArvanCloud Edge and Cloudflare D1",
+  "main": "bundle.js",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "deploy": "powershell -Command \"Start-Process arvan -ArgumentList 'ec','deploy','-f','bundle.js','jet-rush' -Wait\""
+  },
+  "keywords": [
+    "jet-rush",
+    "arvancloud",
+    "edge-computing",
+    "game",
+    "jetpack-joyride",
+    "clean-room"
+  ],
+  "author": "AliFaniani",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pg": "^8.23.1"
+  }
+}

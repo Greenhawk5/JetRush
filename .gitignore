@@ -1,1 +1,36 @@
-source
+# Dependencies
+node_modules/
+
+# Local environment & secrets (never commit)
+.env
+.env.*
+
+# Private local-only documentation & knowledge base
+docs/
+
+# Local-only unbundled materials
+my source/
+
+# Generated build output & local rollback archives
+dist/
+
+# Tooling state, caches & local databases
+.wrangler/
+.tmp-chrome-*/
+temp_chrome_profile/
+coverage/
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Editor state & IDE metadata
+.vscode/
+.idea/
+*.swp
+
+# Logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a defect in Jet Rush
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not post secrets or security vulnerabilities here** — see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the menu footer, or `version` in package.json
+      placeholder: "2.4.0"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS and device
+      placeholder: "Chrome 130 / Windows 11 / desktop"
+    validations:
+      required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Viewport / orientation (if layout related)
+      placeholder: "390x844 portrait"
+  - type: dropdown
+    id: language
+    attributes:
+      label: UI language
+      options:
+        - Persian (fa)
+        - English (en)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or screenshots
+      description: Remove any tokens or personal data first.
+

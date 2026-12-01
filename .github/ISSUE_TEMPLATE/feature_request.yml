@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What are you trying to do, and what is hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Does this affect gameplay?
+      description: Gameplay, physics, balance or scoring changes need a new simulation ruleset version.
+      options:
+        - Cosmetic / UI only
+        - Gameplay, physics or scoring
+        - Backend / API
+        - Tooling / documentation
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+

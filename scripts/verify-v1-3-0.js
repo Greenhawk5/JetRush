@@ -1,0 +1,171 @@
+// Version 1.3.0 Live Production Verification Script
+// Validates ArvanCloud Edge deployment, security APIs, and live Chromium gameplay for Jet Rush v1.3.0
+
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+async function verifyV130() {
+    const base = 'https://jet-rush.alifaniani-w4asp.arvanedge.ir';
+    console.log(`=== VERIFYING JET RUSH v1.3.0 PRODUCTION DEPLOYMENT AT ${base} ===`);
+
+    // 1. GET /
+    const r1 = await fetch(`${base}/`);
+    console.log(`1. GET / -> Status: ${r1.status} (${r1.headers.get('content-type')})`);
+    assert.equal(r1.status, 200);
+    const html = await r1.text();
+    const hasV130 = html.includes('1.3.0');
+    const hasAudioAssets = html.includes('AUDIO_ASSET_MANIFEST') && html.includes('ScientistManager') && html.includes('ProjectileManager');
+    console.log(`   HTML size: ${html.length} bytes | v1.3.0: ${hasV130} | v1.3.0 systems present: ${hasAudioAssets}`);
+    assert.ok(hasV130 && hasAudioAssets, 'Served HTML must contain v1.3.0 client systems');
+
+    // 2. GET /api/daily-challenge
+    const r2 = await fetch(`${base}/api/daily-challenge`);
+    console.log(`2. GET /api/daily-challenge -> Status: ${r2.status}`);
+    assert.equal(r2.status, 200);
+    const daily = await r2.json();
+    console.log(`   Daily Challenge: "${daily.challenge.title}" (Seed: ${daily.challenge.seed})`);
+
+    // 3. POST /api/run/start
+    const r3 = await fetch(`${base}/api/run/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId: daily.challenge.id, difficulty: 'pilot' })
+    });
+    console.log(`3. POST /api/run/start (PILOT) -> Status: ${r3.status}`);
+    assert.equal(r3.status, 200);
+    const startData = await r3.json();
+    const token = startData.run && startData.run.token;
+    assert.ok(token, 'Missing token from /api/run/start');
+
+    const payloadJson = Buffer.from(token.split('.')[0], 'base64url').toString('utf8');
+    const payload = JSON.parse(payloadJson);
+    console.log(`   Token gameVersion=${payload.gameVersion}, difficulty=${payload.difficulty}, tokenVersion=${payload.tokenVersion}`);
+    assert.equal(payload.gameVersion, '1.3.0');
+
+    console.log('   Waiting 3.2 seconds for realistic run duration...');
+    await new Promise(r => setTimeout(r, 3200));
+
+    // 4. POST /api/verify-run
+    const validRun = {
+        token,
+        runId: startData.run.runId,
+        challengeId: daily.challenge.id,
+        difficulty: 'pilot',
+        distance: 110,
+        coins: 9,
+        durationSeconds: 3,
+        playerName: 'Pilot-130'
+    };
+
+    const r4 = await fetch(`${base}/api/verify-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validRun)
+    });
+    const verifyBody = await r4.text();
+    console.log(`4. POST /api/verify-run -> Status: ${r4.status} | Body: ${verifyBody}`);
+    assert.equal(r4.status, 200);
+    const verifyData = JSON.parse(verifyBody);
+    console.log(`   verified=${verifyData.verified}, rank=${verifyData.rank}`);
+    assert.equal(verifyData.verified, true);
+
+    // 5. Anti-replay verification
+    const r5 = await fetch(`${base}/api/verify-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validRun)
+    });
+    console.log(`5. Replay attempt -> Status: ${r5.status}`);
+    assert.equal(r5.status, 409);
+
+    // 6. GET /api/leaderboard
+    const r6 = await fetch(`${base}/api/leaderboard?type=global&difficulty=pilot`);
+    console.log(`6. GET /api/leaderboard?difficulty=pilot -> Status: ${r6.status}`);
+    assert.equal(r6.status, 200);
+
+    // 7. Live Production Headless Chrome Verification
+    console.log('\n--- 7. LIVE PRODUCTION BROWSER SMOKE + THRUST AUDIT (HEADLESS CHROME) ---');
+    const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    const profileDir = path.resolve('temp_chrome_prod_profile');
+
+    const chromeProc = spawn(chromePath, [
+        '--headless=new',
+        '--remote-debugging-port=9222',
+        `--user-data-dir=${profileDir}`,
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-gpu',
+        '--autoplay-policy=no-user-gesture-required',
+        'about:blank'
+    ]);
+
+    for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 250));
+        try {
+            if ((await fetch('http://localhost:9222/json/version')).ok) break;
+        } catch (e) {}
+    }
+
+    const targetRes = await fetch('http://localhost:9222/json/new?' + encodeURIComponent(base), { method: 'PUT' });
+    const target = await targetRes.json();
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    const prodErrors = [];
+
+    let nextId = 1;
+    const inflight = new Map();
+    const send = (method, params = {}) => new Promise((res, rej) => {
+        const id = nextId++;
+        inflight.set(id, { res, rej });
+        ws.send(JSON.stringify({ id, method, params }));
+    });
+
+    ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.id && inflight.has(msg.id)) {
+            const { res, rej } = inflight.get(msg.id);
+            inflight.delete(msg.id);
+            if (msg.error) rej(new Error(JSON.stringify(msg.error)));
+            else res(msg.result);
+        } else if (msg.method === 'Runtime.exceptionThrown') {
+            const ex = msg.params.exceptionDetails;
+            prodErrors.push(`${ex.text} ${ex.exception ? ex.exception.description : ''}`);
+        }
+    };
+
+    await new Promise(r => { ws.onopen = r; });
+    await send('Runtime.enable');
+    await send('Page.enable');
+    await new Promise(r => setTimeout(r, 3000));
+
+    const domRes = await send('Runtime.evaluate', {
+        expression: `({
+            readyState: document.readyState,
+            hasCanvas: !!document.getElementById('gameCanvas'),
+            canvasW: document.getElementById('gameCanvas')?.width,
+            canvasH: document.getElementById('gameCanvas')?.height,
+            title: document.title
+        })`,
+        returnByValue: true
+    });
+    console.log('   Live Browser DOM Inspection:', domRes.result.value);
+    assert.equal(domRes.result.value.hasCanvas, true);
+
+    // Keyboard Space launch & thrust check in live production browser
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+    await new Promise(r => setTimeout(r, 1000));
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+    await new Promise(r => setTimeout(r, 400));
+
+    ws.close();
+    chromeProc.kill();
+
+    assert.equal(prodErrors.length, 0, `Production browser test failed: ${prodErrors.join('; ')}`);
+    console.log('   ✅ LIVE PRODUCTION BROWSER TEST PASSED (0 JAVASCRIPT EXCEPTIONS)!');
+    console.log('\n=== ALL v1.3.0 PRODUCTION CHECKS COMPLETE ===');
+}
+
+verifyV130().catch(err => {
+    console.error('Verification failed:', err);
+    process.exit(1);
+});

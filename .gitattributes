@@ -1,0 +1,19 @@
+# Normalise line endings in the repository
+* text=auto eol=lf
+
+# Windows-only scripts
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets (never diff / merge as text)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.ogg binary
+*.woff2 binary
+*.zip binary
+*.apk binary
+
