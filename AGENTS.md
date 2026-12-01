@@ -31,7 +31,7 @@ Arvan Cup/
 │   ├── server/                       # Edge worker routing, security, D1 access & AI challenges
 │   ├── shared/                       # Shared simulation core, Base91 codec, catalog & defs
 │   └── photo/                        # Official branding assets (logo, banner, icons)
-├── tests/                            # Automated unit, integration, crypto, security & DB tests (189)
+├── tests/                            # Automated unit, integration, crypto, security & DB tests (190)
 ├── bundle.js                         # Compiled standalone ArvanCloud Edge Worker bundle (1,272.46 KB)
 ├── package.json                      # Node project manifest (`2.4.0`, `esbuild` & `pg` dev-only)
 ├── wrangler.jsonc                    # Cloudflare D1 migration configuration
@@ -45,7 +45,7 @@ Arvan Cup/
 ## 3. Development Commands
 
 - `npm run build`: Compile, strictly syntax-validate (script + strict ESM), and package client engine and edge worker into `bundle.js`.
-- `npm test`: Execute automated unit, integration, crypto, security identity-isolation (Tests A–J), personal rank & unique usernames, procedural RNG diversity, run-persistence & per-mode records (`v2.3.1`), `v2.4.0` bundle/stability/shop-retirement, visual, economy, promo, power-up, vehicle, spawn-validator, weapon, and database tests (`189` passing tests).
+- `npm test`: Execute automated unit, integration, crypto, security identity-isolation (Tests A–J), personal rank & unique usernames, procedural RNG diversity, run-persistence & per-mode records (`v2.3.1`), `v2.4.0` bundle/stability/shop-retirement, visual, economy, promo, power-up, vehicle, spawn-validator, weapon, and database tests (`190` passing tests).
 - `node scripts/browser_smoke_test.js`: Run headless Chrome browser smoke test with CDP console inspection.
 - `node scripts/audit-retired-shop-refunds.js`: Audit remote D1 (`jetrushdb`) for ownership/loadouts matching retired items (read-only `--dry-run` default; opt-in `--execute --confirm-refund` transactional refund mode).
 - `node scripts/verify-v2-4-0-live.js`: Run live production `v2.4.0` acceptance, bundle/asset compression, API burst stability (`0%` 5xx), Shop `2.4.0-c4` retired checks, security regressions, Chrome Desktop/Mobile lazy loading, and surgical QA cleanup against ArvanCloud Edge.

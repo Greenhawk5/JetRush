@@ -346,8 +346,8 @@ export class AudioManager {
 
         const nowMs = this._getNowMs();
         if (cue.cooldownMs) {
-            const last = this._lastTriggerMs.get(cueId) || 0;
-            if (nowMs - last < cue.cooldownMs) return null;
+            const last = this._lastTriggerMs.get(cueId);
+            if (last !== undefined && nowMs - last < cue.cooldownMs) return null;
         }
 
         if (!this._evictVoicesIfNeeded(cueId, cue)) return null;

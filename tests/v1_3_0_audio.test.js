@@ -167,3 +167,58 @@ test('Phase B: AudioManager layers jetpack + MG thrust, enforces voice limits, a
     delete globalThis.window;
 });
 
+test('Phase B: AudioManager plays first cooldown-gated cue when startup clock < cooldownMs and still throttles rapid repeats', () => {
+    installMockStorage();
+    const { MockAudioContext, createdSources } = createMockAudioEnv();
+    globalThis.window = { AudioContext: MockAudioContext };
+
+    try {
+        const audio = new AudioManager();
+        audio.init();
+
+        const dummyBuf = audio.ctx.createBuffer(1, 22050, 44100);
+        audio.decodedBuffers.set('jetpack_start', dummyBuf);
+        audio.decodedBuffers.set('jetpack_loop', dummyBuf);
+        audio.decodedBuffers.set('mg_fire_loop', dummyBuf);
+
+        // Simulate fast process/page startup where performance.now() < JETPACK_START cooldown (60 ms)
+        let fakeNowMs = 10;
+        audio._getNowMs = () => fakeNowMs;
+
+        const beforeThrust = createdSources.length;
+        audio.startThrust();
+        assert.equal(
+            createdSources.length - beforeThrust,
+            3,
+            'First startThrust() at startup (< cooldownMs) must play jetpack_start + jetpack_loop + mg_fire_loop'
+        );
+
+        // Rapid repeat within 60 ms cooldown must still be suppressed
+        fakeNowMs = 30;
+        assert.equal(audio.playCue(SoundCueId.JETPACK_START), null, 'Repeat within cooldown window must be throttled');
+        assert.equal(createdSources.length - beforeThrust, 3);
+
+        // After cooldown window elapses (>= 60 ms), cue must trigger normally again
+        fakeNowMs = 75;
+        const retriggered = audio.playCue(SoundCueId.JETPACK_START);
+        assert.ok(retriggered, 'Cue must play again once cooldown window has elapsed');
+        assert.equal(createdSources.length - beforeThrust, 4);
+
+        // Verify exact t = 0 ms first trigger is allowed and subsequent t = 10 ms repeat is throttled
+        const audioZero = new AudioManager();
+        audioZero.init();
+        audioZero.decodedBuffers.set('ui_click', dummyBuf);
+        let zeroClock = 0;
+        audioZero._getNowMs = () => zeroClock;
+        assert.ok(audioZero.playUiClick(), 'First trigger at t = 0 ms must play');
+        zeroClock = 10;
+        assert.equal(audioZero.playUiClick(), null, 'Repeat at t = 10 ms after t = 0 ms trigger must respect 45 ms cooldown');
+
+        audio.stopAllGameplayLoops();
+        audio.musicController.stopAll(0);
+        audioZero.musicController.stopAll(0);
+    } finally {
+        delete globalThis.window;
+    }
+});
+

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/photo/banner.png" alt="JetRush Key Art Banner" width="880" />
+<img src="src/photo/Github%20banner.png" alt="JetRush GitHub Banner" width="880" />
 
 # JETRUSH
 
@@ -184,14 +184,15 @@ sequenceDiagram
 
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
-| **Rendering & UI** | HTML5 Canvas 2D + Vanilla DOM | Offscreen parallax caches, pooled trails, bilingual EN/FA RTL overlays |
-| **Audio** | Web Audio API + OGG Vorbis | Two-tier lazy `/assets/audio/*.ogg` streaming + procedural synth fallback |
-| **Simulation & Shared Logic** | Pure ES2022 (`type: "module"`) | Shared client/server physics, SoA verifier, catalog, power-ups, vehicles |
-| **Edge Runtime** | ArvanCloud Edge Computing | Single-file bundled worker (`bundle.js`) with Base91+gzip payload delivery |
-| **Database** | Cloudflare D1 (`jetrushdb`) | Direct HTTPS SQL batch API with `wrangler` schema migrations `0001`–`0007` |
-| **Daily AI Content** | ArvanCloud AI Gateway | Schema-validated Daily Challenge seed/modifiers with deterministic fallback |
-| **Build Tool** | `esbuild` (`^0.28.2`, dev-only) | Exact minification, AST validation, and deterministic HTML/asset packaging |
-| **Testing** | Node.js Built-in Test Runner + Chrome CDP | Zero test-framework bloat; headless browser smoke checks |
+| **Rendering & UI** | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![Canvas 2D](https://img.shields.io/badge/Canvas_2D-0284C7?style=flat-square&logo=mdnwebdocs&logoColor=white) | Offscreen parallax caches, pooled trails, bilingual EN/FA RTL overlays |
+| **Audio** | ![Web Audio API](https://img.shields.io/badge/Web_Audio_API-6366F1?style=flat-square&logo=mdnwebdocs&logoColor=white) ![OGG Vorbis](https://img.shields.io/badge/OGG_Vorbis-0F766E?style=flat-square) | Two-tier lazy `/assets/audio/*.ogg` streaming + procedural synth fallback |
+| **Simulation & Logic** | ![JavaScript ES2022](https://img.shields.io/badge/JavaScript_ES2022-F7DF1E?style=flat-square&logo=javascript&logoColor=black) | Shared ES modules (`type: "module"`), SoA verifier, catalog, power-ups & vehicles |
+| **Edge Runtime** | ![ArvanCloud Edge Computing](https://img.shields.io/badge/ArvanCloud_Edge_Computing-009688?style=flat-square) | Single-file bundled worker (`bundle.js`) with Base91 + gzip payload delivery |
+| **Database** | ![Cloudflare D1](https://img.shields.io/badge/Cloudflare_D1-F38020?style=flat-square&logo=cloudflare&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white) | `jetrushdb` over direct HTTPS SQL batch API with `wrangler` migrations `0001`–`0007` |
+| **Daily AI Content** | ![ArvanCloud AI Gateway](https://img.shields.io/badge/ArvanCloud_AI_Gateway-0D9488?style=flat-square) | Schema-validated Daily Challenge seed/modifiers with deterministic fallback |
+| **Build Tool** | ![esbuild](https://img.shields.io/badge/esbuild-FFCF00?style=flat-square&logo=esbuild&logoColor=black) | Dev-only minification (`^0.28.2`), AST validation, and HTML/asset packaging |
+| **Testing** | ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![Chrome CDP](https://img.shields.io/badge/Chrome_CDP-4285F4?style=flat-square&logo=googlechrome&logoColor=white) | Built-in `node:test` runner (zero test-framework bloat) + headless browser smoke checks |
+| **CI / Automation** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) | Automated build, test verification, and production dependency audit on push & PR |
 
 ---
 
